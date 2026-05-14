@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>产品名称加密器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #e0e0e0;
+        }
+        .container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 600px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 28px;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .subtitle {
+            text-align: center;
+            color: #8892b0;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #ccd6f6;
+            font-size: 14px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            color: #e0e0e0;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #e94560;
+            box-shadow: 0 0 20px rgba(233, 69, 96, 0.2);
+        }
+        input[type="text"]::placeholder {
+            color: #8892b0;
+        }
+        .btn-encrypt {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        .btn-encrypt:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.3);
+        }
+        .btn-encrypt:active {
+            transform: translateY(0);
+        }
+        .result-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: none;
+            border-left: 4px solid #e94560;
+        }
+        .result-box.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .result-label {
+            color: #8892b0;
+            font-size: 12px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .result-value {
+            color: #e0e0e0;
+            font-size: 24px;
+            font-weight: 700;
+            word-break: break-all;
+        }
+        .result-original {
+            color: #8892b0;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        .result-relation {
+            color: #64ffda;
+            font-size: 13px;
+            margin-top: 8px;
+            font-style: italic;
+        }
+        .history {
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .history-title {
+            color: #8892b0;
+            font-size: 12px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 14px;
+        }
+        .history-item .arrow {
+            color: #e94560;
+            margin: 0 10px;
+        }
+        .history-item .time {
+            color: #8892b0;
+            font-size: 11px;
+        }
+        .no-match {
+            color: #ff6b6b;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        .category-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            margin-top: 8px;
+            background: rgba(100, 255, 218, 0.1);
+            color: #64ffda;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 产品名称加密器</h1>
+        <p class="subtitle">输入产品名，获取语义关联的加密代号</p>
+        
+        <div class="input-group">
+            <label for="productInput">输入产品名称（英文）</label>
+            <input type="text" id="productInput" placeholder="例如: blueberry, apple, peppermint..." autocomplete="off">
+        </div>
+        
+        <button class="btn-encrypt" onclick="encrypt()">生成加密代号</button>
+        
+        <div class="result-box" id="resultBox">
+            <div class="result-label">加密结果</div>
+            <div class="result-value" id="resultValue"></div>
+            <div class="result-original" id="resultOriginal"></div>
+            <div class="result-relation" id="resultRelation"></div>
+            <span class="category-badge" id="categoryBadge"></span>
+        </div>
+        
+        <div class="history" id="historyBox" style="display:none;">
+            <div class="history-title">加密记录</div>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <script>
+        // 词库：按科属/类别分类
+        const wordBank = {
+            // 杜鹃花科 Ericaceae
+            "ericaceae": {
+                category: "杜鹃花科 Ericaceae",
+                words: ["blueberry", "cranberry", "bilberry", "huckleberry", "lingonberry", "azalea", "rhododendron", "heath", "heather", "wintergreen", "bearberry", "manzanita", "blueberry", "cranberry"]
+            },
+            // 蔷薇科 Rosaceae
+            "rosaceae": {
+                category: "蔷薇科 Rosaceae",
+                words: ["apple", "pear", "peach", "plum", "cherry", "apricot", "nectarine", "strawberry", "raspberry", "blackberry", "rose", "quince", "hawthorn", "loquat", "medlar", "almond", "crabapple", "cinquefoil", "potentilla", "bramble", "dewberry", "boysenberry", "loganberry", "marzipan"]
+            },
+            // 芸香科 Rutaceae
+            "rutaceae": {
+                category: "芸香科 Rutaceae",
+                words: ["orange", "lemon", "lime", "grapefruit", "tangerine", "mandarin", "clementine", "kumquat", "citron", "bergamot", "pomelo", "shaddock", "tangelo", "minneola", "marmalade"]
+            },
+            // 芭蕉科 Musaceae
+            "musaceae": {
+                category: "芭蕉科 Musaceae",
+                words: ["banana", "plantain", "heliconia", "bird-of-paradise", "strelitzia"]
+            },
+            // 葡萄科 Vitaceae
+            "vitaceae": {
+                category: "葡萄科 Vitaceae",
+                words: ["grape", "raisin", "vine", "ivy", "virginia-creeper", "ampelopsis", "cissus"]
+            },
+            // 漆树科 Anacardiaceae
+            "anacardiaceae": {
+                category: "漆树科 Anacardiaceae",
+                words: ["mango", "cashew", "pistachio", "sumac", "poison-ivy", "poison-oak", "marula", "ambarella", "hog-plum"]
+            },
+            // 凤梨科 Bromeliaceae
+            "bromeliaceae": {
+                category: "凤梨科 Bromeliaceae",
+                words: ["pineapple", "bromeliad", "spanish-moss", "air-plant", "tillandsia", "aechmea", "neoregelia"]
+            },
+            // 葫芦科 Cucurbitaceae
+            "cucurbitaceae": {
+                category: "葫芦科 Cucurbitaceae",
+                words: ["watermelon", "cantaloupe", "honeydew", "melon", "cucumber", "squash", "pumpkin", "gourd", "zucchini", "loofah", "bitter-melon", "winter-melon"]
+            },
+            // 猕猴桃科 Actinidiaceae
+            "actinidiaceae": {
+                category: "猕猴桃科 Actinidiaceae",
+                words: ["kiwi", "actinidia", "kiwifruit", "hardy-kiwi"]
+            },
+            // 千屈菜科 Lythraceae
+            "lythraceae": {
+                category: "千屈菜科 Lythraceae",
+                words: ["pomegranate", "crape-myrtle", "henna", "water-caltrop"]
+            },
+            // 棕榈科 Arecaceae
+            "arecaceae": {
+                category: "棕榈科 Arecaceae",
+                words: ["coconut", "date", "palm", "areca", "betel", "oil-palm", "date-palm", "coconut-palm", "royal-palm"]
+            },
+            // 樟科 Lauraceae
+            "lauraceae": {
+                category: "樟科 Lauraceae",
+                words: ["avocado", "cinnamon", "bay", "camphor", "laurel", "sassafras", "litsea", "persea"]
+            },
+            // 桑科 Moraceae
+            "moraceae": {
+                category: "桑科 Moraceae",
+                words: ["fig", "mulberry", "breadfruit", "jackfruit", "durian", "osage-orange", "paper-mulberry", "ficus"]
+            },
+            // 木犀科 Oleaceae
+            "oleaceae": {
+                category: "木犀科 Oleaceae",
+                words: ["olive", "jasmine", "lilac", "ash", "privet", "forsythia", "fringe-tree", "olive-tree"]
+            },
+            // 番木瓜科 Caricaceae
+            "caricaceae": {
+                category: "番木瓜科 Caricaceae",
+                words: ["papaya", "pawpaw", "babaco", "mountain-papaya"]
+            },
+            // 桃金娘科 Myrtaceae
+            "myrtaceae": {
+                category: "桃金娘科 Myrtaceae",
+                words: ["guava", "clove", "eucalyptus", "feijoa", "jaboticaba", "rumberry", "surinam-cherry", "pitanga"]
+            },
+            // 无患子科 Sapindaceae
+            "sapindaceae": {
+                category: "无患子科 Sapindaceae",
+                words: ["lychee", "longan", "rambutan", "maple", "soapberry", "mamoncillo", "pulasan", "korlan"]
+            },
+            // 仙人掌科 Cactaceae
+            "cactaceae": {
+                category: "仙人掌科 Cactaceae",
+                words: ["dragon-fruit", "pitaya", "prickly-pear", "cactus", "saguaro", "nopal", "barrel-cactus", "organ-pipe"]
+            },
+            // 西番莲科 Passifloraceae
+            "passifloraceae": {
+                category: "西番莲科 Passifloraceae",
+                words: ["passion-fruit", "passionflower", "granadilla", "maypop", "maracuja"]
+            },
+            // 柿科 Ebenaceae
+            "ebenaceae": {
+                category: "柿科 Ebenaceae",
+                words: ["persimmon", "ebony", "sapote", "black-sapote", "mabolo"]
+            },
+            // 酢浆草科 Oxalidaceae
+            "oxalidaceae": {
+                category: "酢浆草科 Oxalidaceae",
+                words: ["star-fruit", "carambola", "oxalis", "wood-sorrel", "bilimbi", "belimbing"]
+            },
+            // 锦葵科 Malvaceae
+            "malvaceae": {
+                category: "锦葵科 Malvaceae",
+                words: ["durian", "okra", "cotton", "hibiscus", "baobab", "cacao", "chocolate", "marshmallow", "linden", "roselle", "jute"]
+            },
+            // 大戟科 Euphorbiaceae
+            "euphorbiaceae": {
+                category: "大戟科 Euphorbiaceae",
+                words: ["cassava", "cassava", "rubber", "castor", "poinsettia", "tapioca", "cassava-root"]
+            },
+            // 薯蓣科 Dioscoreaceae
+            "dioscoreaceae": {
+                category: "薯蓣科 Dioscoreaceae",
+                words: ["yam", "dioscorea", "wild-yam", "water-yam", "white-yam"]
+            },
+            // 天南星科 Araceae
+            "araceae": {
+                category: "天南星科 Araceae",
+                words: ["taro", "dasheen", "cocoyam", "philodendron", "peace-lily", "anthurium", "calla-lily", "arum", "elephant-ear"]
+            },
+            // 旋花科 Convolvulaceae
+            "convolvulaceae": {
+                category: "旋花科 Convolvulaceae",
+                words: ["sweet-potato", "morning-glory", "bindweed", "dodder", "water-spinach", "kangkong"]
+            },
+            // 苋科 Amaranthaceae
+            "amaranthaceae": {
+                category: "苋科 Amaranthaceae",
+                words: ["beet", "spinach", "quinoa", "amaranth", "chard", "orach", "pigweed", "lamb's-quarters"]
+            },
+            // 伞形科 Apiaceae
+            "apiaceae": {
+                category: "伞形科 Apiaceae",
+                words: ["carrot", "celery", "parsley", "dill", "fennel", "coriander", "cilantro", "anise", "caraway", "parsnip", "celeriac", "chervil"]
+            },
+            // 十字花科 Brassicaceae
+            "brassicaceae": {
+                category: "十字花科 Brassicaceae",
+                words: ["radish", "cabbage", "mustard", "turnip", "broccoli", "cauliflower", "kale", "brussels-sprouts", "bok-choy", "rutabaga", "swede", "horseradish", "wasabi", "arugula", "watercress"]
+            },
+            // 姜科 Zingiberaceae
+            "zingiberaceae": {
+                category: "姜科 Zingiberaceae",
+                words: ["ginger", "turmeric", "cardamom", "galangal", "torch-ginger", "shellflower", "grains-of-paradise"]
+            },
+            // 兰科 Orchidaceae
+            "orchidaceae": {
+                category: "兰科 Orchidaceae",
+                words: ["vanilla", "orchid", "dendrobium", "cattleya", "phalaenopsis", "lady's-slipper", "vanda"]
+            },
+            // 鸢尾科 Iridaceae
+            "iridaceae": {
+                category: "鸢尾科 Iridaceae",
+                words: ["saffron", "iris", "gladiolus", "crocus", "freesia", "watsonia", "moraea"]
+            },
+            // 唇形科 Lamiaceae
+            "lamiaceae": {
+                category: "唇形科 Lamiaceae",
+                words: ["peppermint", "spearmint", "mint", "basil", "rosemary", "sage", "thyme", "oregano", "lavender", "marjoram", "lemon-balm", "catnip", "savory", "hyssop", "perilla", "shiso"]
+            },
+            // 菊科 Asteraceae
+            "asteraceae": {
+                category: "菊科 Asteraceae",
+                words: ["chamomile", "sunflower", "daisy", "dandelion", "chrysanthemum", "lettuce", "artichoke", "salsify", "tarragon", "yarrow", "calendula", "marigold", "echinacea", "dahlia", "burdock", "endive", "escarole", "radicchio"]
+            },
+            // 五加科 Araliaceae
+            "araliaceae": {
+                category: "五加科 Araliaceae",
+                words: ["ginseng", "ivy", "schefflera", "aralia", "hedera", "eleutherococcus", "panax"]
+            },
+            // 百合科 Asphodelaceae (新分类)
+            "asphodelaceae": {
+                category: "阿福花科 Asphodelaceae",
+                words: ["aloe", "agave", "daylily", "hemerocallis", "bulbine", "kniphofia", "red-hot-poker"]
+            },
+            // 百合科 Liliaceae
+            "liliaceae": {
+                category: "百合科 Liliaceae",
+                words: ["lily", "tulip", "onion", "garlic", "shallot", "leek", "chive", "asparagus", "fritillary", "trillium", "erythronium"]
+            },
+            // 禾本科 Poaceae
+            "poaceae": {
+                category: "禾本科 Poaceae",
+                words: ["bamboo", "wheat", "rice", "corn", "maize", "barley", "oats", "rye", "sugarcane", "sorghum", "millet", "quinoa", "teff", "job's-tears", "lemongrass", "citronella"]
+            },
+            // 豆科 Fabaceae
+            "fabaceae": {
+                category: "豆科 Fabaceae",
+                words: ["tamarind", "wisteria", "acacia", "locust", "carob", "licorice", "licorice-root", "bean", "pea", "lentil", "chickpea", "soybean", "peanut", "alfalfa", "clover", "vetch", "lupin"]
+            },
+            // 忍冬科 Caprifoliaceae
+            "caprifoliaceae": {
+                category: "忍冬科 Caprifoliaceae",
+                words: ["honeysuckle", "elderberry", "elder", "viburnum", "snowberry", "coralberry", "beautyberry", "valerian"]
+            },
+            // 睡莲科 Nymphaeaceae
+            "nymphaeaceae": {
+                category: "睡莲科 Nymphaeaceae",
+                words: ["water-lily", "lotus", "nymphea", "victoria", "giant-water-lily"]
+            },
+            // 木兰科 Magnoliaceae
+            "magnoliaceae": {
+                category: "木兰科 Magnoliaceae",
+                words: ["magnolia", "tulip-tree", "yellow-poplar", "champaca", "michelia"]
+            },
+            // 山茶科 Theaceae
+            "theaceae": {
+                category: "山茶科 Theaceae",
+                words: ["camellia", "tea", "franklinia", "stewartia", "yunnan-tea", "assam-tea"]
+            },
+            // 茜草科 Rubiaceae
+            "rubiaceae": {
+                category: "茜草科 Rubiaceae",
+                words: ["gardenia", "coffee", "cinchona", "madder", "bedstraw", "ixora", "pentas", "noni"]
+            },
+            // 紫茉莉科 Nyctaginaceae
+            "nyctaginaceae": {
+                category: "紫茉莉科 Nyctaginaceae",
+                words: ["bougainvillea", "four-o'clock", "umbrella-wort", "sand-verbena"]
+            },
+            // 夹竹桃科 Apocynaceae
+            "apocynaceae": {
+                category: "夹竹桃科 Apocynaceae",
+                words: ["frangipani", "plumeria", "oleander", "periwinkle", "madagascar-periwinkle", "allamanda", "mandevilla", "devil's-ivy", "pothos"]
+            },
+            // 山龙眼科 Proteaceae
+            "proteaceae": {
+                category: "山龙眼科 Proteaceae",
+                words: ["protea", "banksia", "leucadendron", "leucospermum", "macadamia", "grevillea", "hakea", "sugarbush"]
+            },
+            // 壳斗科 Fagaceae
+            "fagaceae": {
+                category: "壳斗科 Fagaceae",
+                words: ["oak", "beech", "chestnut", "acorn", "live-oak", "red-oak", "white-oak", "cork-oak", "chinkapin", "tanbark-oak"]
+            },
+            // 松科 Pinaceae
+            "pinaceae": {
+                category: "松科 Pinaceae",
+                words: ["pine", "spruce", "fir", "cedar", "larch", "hemlock", "douglas-fir", "redwood", "sequoia", "juniper"]
+            },
+            // 柏科 Cupressaceae
+            "cupressaceae": {
+                category: "柏科 Cupressaceae",
+                words: ["cypress", "redwood", "sequoia", "juniper", "arborvitae", "thuja", "cryptomeria", "bald-cypress", "pond-cypress"]
+            },
+            // 杨柳科 Salicaceae
+            "salicaceae": {
+                category: "杨柳科 Salicaceae",
+                words: ["willow", "poplar", "aspen", "cottonwood", "osier", "pussy-willow", "black-poplar", "white-poplar"]
+            },
+            // 桦木科 Betulaceae
+            "betulaceae": {
+                category: "桦木科 Betulaceae",
+                words: ["birch", "alder", "hazel", "hazelnut", "filbert", "hornbeam", "ironwood", "corylus", "alnus"]
+            },
+            // 榆科 Ulmaceae
+            "ulmaceae": {
+                category: "榆科 Ulmaceae",
+                words: ["elm", "hackberry", "zelkova", "slippery-elm", "american-elm", "dutch-elm", "chinese-elm", "winged-elm"]
+            },
+            // 银杏科 Ginkgoaceae
+            "ginkgoaceae": {
+                category: "银杏科 Ginkgoaceae",
+                words: ["ginkgo", "maidenhair-tree", "gingko"]
+            },
+            // 石竹科 Caryophyllaceae
+            "caryophyllaceae": {
+                category: "石竹科 Caryophyllaceae",
+                words: ["carnation", "pink", "sweet-william", "baby's-breath", "campion", "chickweed", "knawel", "corn-cockle"]
+            },
+            // 牻牛儿苗科 Geraniaceae
+            "geraniaceae": {
+                category: "牻牛儿苗科 Geraniaceae",
+                words: ["geranium", "cranesbill", "pelargonium", "scented-geranium", "rose-geranium", "citronella-geranium"]
+            },
+            // 车前草科 Plantaginaceae
+            "plantaginaceae": {
+                category: "车前草科 Plantaginaceae",
+                words: ["snapdragon", "foxglove", "plantain", "speedwell", "veronica", "toadflax", "penstemon", "beardtongue"]
+            },
+            // 堇菜科 Violaceae
+            "violaceae": {
+                category: "堇菜科 Violaceae",
+                words: ["violet", "pansy", "johnny-jump-up", "heartsease", "sweet-violet", "dog-violet"]
+            },
+            // 罂粟科 Papaveraceae
+            "papaveraceae": {
+                category: "罂粟科 Papaveraceae",
+                words: ["poppy", "opium-poppy", "california-poppy", "celandine", "bloodroot", "celandine-poppy", "matilija-poppy"]
+            },
+            // 其他糖果/甜品
+            "confectionery": {
+                category: "糖果/甜品",
+                words: ["candy", "sweet", "confection", "treat", "sugar", "honey", "syrup", "molasses", "treacle", "jam", "preserve", "compote", "jelly", "gelatin", "pectin", "caramel", "toffee", "butterscotch", "fudge", "praline", "nougat", "fondant", "truffle", "bonbon", "dragee", "rock-candy", "cotton-candy", "fairy-floss", "peppermint-candy", "fruit-drop", "sour-candy", "gummy-bear", "jelly-bean", "candy-cane", "chocolate-bar", "chocolate-chip", "lollipop", "sucker", "gum", "chewing-gum", "bubble-gum", "marshmallow", "licorice", "licorice-allsorts", "marzipan", "paste", "gianduja"]
+            }
+        };
+
+        // 建立反向映射：单词 -> 科属
+        const wordToFamily = {};
+        for (const [family, data] of Object.entries(wordBank)) {
+            for (const word of data.words) {
+                if (!wordToFamily[word]) {
+                    wordToFamily[word] = [];
+                }
+                wordToFamily[word].push(family);
+            }
+        }
+
+        // 全局历史记录，用于避免重复
+        let history = [];
+
+        function hasOverlap(str1, str2) {
+            const s1 = str1.toLowerCase();
+            const s2 = str2.toLowerCase();
+            // 检查是否有共同的子串（至少3个字符）
+            for (let i = 0; i <= s1.length - 3; i++) {
+                const substr = s1.substring(i, i + 3);
+                if (s2.includes(substr)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function getRandomWord(input, previousResults) {
+            const normalizedInput = input.toLowerCase().trim().replace(/\s+/g, '-');
+            
+            // 查找输入词所属的科属
+            const families = wordToFamily[normalizedInput];
+            
+            if (families && families.length > 0) {
+                // 从同科属中随机选择
+                const family = families[Math.floor(Math.random() * families.length)];
+                const candidates = wordBank[family].words.filter(w => 
+                    w !== normalizedInput && 
+                    !hasOverlap(w, normalizedInput) &&
+                    !previousResults.includes(w)
+                );
+                
+                if (candidates.length > 0) {
+                    return {
+                        result: candidates[Math.floor(Math.random() * candidates.length)],
+                        family: wordBank[family].category,
+                        method: "同科属关联"
+                    };
+                }
+            }
+            
+            // 如果找不到科属或同科属候选用完，从所有词中随机选
+            const allWords = [];
+            for (const [family, data] of Object.entries(wordBank)) {
+                allWords.push(...data.words.map(w => ({ word: w, family: data.category })));
+            }
+            
+            const candidates = allWords.filter(w => 
+                w.word !== normalizedInput && 
+                !hasOverlap(w.word, normalizedInput) &&
+                !previousResults.includes(w.word)
+            );
+            
+            if (candidates.length > 0) {
+                const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+                return {
+                    result: chosen.word,
+                    family: chosen.family,
+                    method: "随机关联"
+                };
+            }
+            
+            // 如果实在没有合适的，生成一个随机词
+            const prefixes = ["aero", "bio", "cryo", "dendro", "eco", "flora", "geo", "helio", "iso", "juxta", "kineto", "litho", "macro", "neo", "oxy", "phyto", "quasi", "rhizo", "sclero", "tropo", "ultra", "vita", "xeno", "zygo"];
+            const suffixes = ["phyll", "carp", "spora", "cyst", "derm", "gamy", "gen", "gony", "graph", "lith", "logy", "mancy", "mer", "morph", "nym", "path", "phage", "phagy", "phile", "phobe", "phyte", "plast", "poda", "rrhiza", "rrhiza", "scope", "some", "spore", "stat", "stele", "stome", "taxis", "theca", "tome", "tomy", "troph", "type", "urgy", "zoic", "zoon"];
+            
+            let randomWord;
+            do {
+                randomWord = prefixes[Math.floor(Math.random() * prefixes.length)] + 
+                            suffixes[Math.floor(Math.random() * suffixes.length)];
+            } while (hasOverlap(randomWord, normalizedInput) || previousResults.includes(randomWord));
+            
+            return {
+                result: randomWord,
+                family: "随机生成",
+                method: "词根组合"
+            };
+        }
+
+        function encrypt() {
+            const input = document.getElementById('productInput').value.trim();
+            
+            if (!input) {
+                alert('请输入产品名称');
+                return;
+            }
+            
+            // 获取该输入词的历史加密结果
+            const inputHistory = history.filter(h => h.original === input).map(h => h.result);
+            
+            const result = getRandomWord(input, inputHistory);
+            
+            // 显示结果
+            const resultBox = document.getElementById('resultBox');
+            const resultValue = document.getElementById('resultValue');
+            const resultOriginal = document.getElementById('resultOriginal');
+            const resultRelation = document.getElementById('resultRelation');
+            const categoryBadge = document.getElementById('categoryBadge');
+            
+            resultValue.textContent = result.result;
+            resultOriginal.textContent = `原始: ${input}`;
+            resultRelation.textContent = `${result.method} · ${result.family}`;
+            categoryBadge.textContent = result.family;
+            
+            resultBox.classList.add('show');
+            
+            // 添加到历史
+            const timestamp = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+            history.unshift({
+                original: input,
+                result: result.result,
+                family: result.family,
+                time: timestamp
+            });
+            
+            // 显示历史
+            const historyBox = document.getElementById('historyBox');
+            const historyList = document.getElementById('historyList');
+            
+            historyBox.style.display = 'block';
+            historyList.innerHTML = history.slice(0, 10).map(h => `
+                <div class="history-item">
+                    <div>
+                        <span>${h.original}</span>
+                        <span class="arrow">→</span>
+                        <span style="color: #e94560; font-weight: 600;">${h.result}</span>
+                    </div>
+                    <span class="time">${h.time}</span>
+                </div>
+            `).join('');
+            
+            // 清空输入框
+            document.getElementById('productInput').value = '';
+        }
+
+        // 回车键触发
+        document.getElementById('productInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                encrypt();
+            }
+        });
+    </script>
+</body>
+</html>
